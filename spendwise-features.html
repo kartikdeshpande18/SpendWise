@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpendWise — Full Feature List</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #121212;
+      --text: #f0f0f0;
+      --muted: #9a9a9a;
+      --border: #262626;
+      --border-strong: #f0f0f0;
+      --code-bg: #141414;
+      --callout-bg: #111111;
+      --hover: #1c1c1c;
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --surface: #f7f7f7;
+      --text: #111111;
+      --muted: #555555;
+      --border: #d4d4d4;
+      --border-strong: #111111;
+      --code-bg: #f5f5f5;
+      --callout-bg: #fafafa;
+      --hover: #efefef;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 0 20px 80px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      margin: 0 -20px 36px;
+      padding: 10px 20px;
+    }
+    .topbar-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .toc-inline {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .toc-inline::-webkit-scrollbar { display: none; }
+    .toc-inline a {
+      color: var(--muted);
+      text-decoration: none;
+      padding: 2px 0;
+      border-bottom: 1px solid transparent;
+    }
+    .toc-inline a:hover,
+    .toc-inline a:focus-visible {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+    .controls { display: flex; gap: 8px; flex-shrink: 0; }
+    button.btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    button.btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--hover);
+    }
+
+    main { max-width: 740px; margin: 0 auto; }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 1.9rem;
+      line-height: 1.2;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin: 42px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 56px;
+    }
+    h3 { font-size: 1.02rem; font-weight: 600; margin: 24px 0 8px; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 7px; }
+
+    .callout {
+      border-left: 3px solid var(--border-strong);
+      background: var(--callout-bg);
+      padding: 14px 18px;
+      margin: 20px 0 24px;
+    }
+    .callout-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+
+    table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 14px; }
+    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--surface); font-weight: 600; color: var(--text); }
+    td.num { width: 42px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    td.feat { width: 34%; font-weight: 600; }
+
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: var(--code-bg); border: 1px solid var(--border); padding: 1px 5px; }
+
+    details { border: 1px solid var(--border); margin: 16px 0; background: var(--surface); }
+    summary {
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-family: ui-monospace, monospace; color: var(--muted); }
+    details[open] summary::after { content: "−"; }
+    details[open] summary { border-bottom: 1px solid var(--border); }
+    .details-body { padding: 14px 16px; background: var(--bg); }
+
+    .kbd-hint { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    kbd { border: 1px solid var(--border); padding: 1px 5px; font-family: ui-monospace, monospace; font-size: 11px; }
+
+    @media print {
+      :root, [data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #f5f5f5;
+        --text: #111111;
+        --muted: #555555;
+        --border: #cccccc;
+        --border-strong: #111111;
+        --code-bg: #ffffff;
+        --callout-bg: #ffffff;
+      }
+      .topbar, .kbd-hint { display: none; }
+      body { padding: 0; font-size: 12px; }
+      h2 { break-after: avoid; }
+      tr, .callout { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="toc-inline" aria-label="Section navigation">
+        <a href="#summary">Summary</a>
+        <a href="#accounts">1. Accounts &amp; Ledger</a>
+        <a href="#imports">2. Statement Import</a>
+        <a href="#shared">3. Shared &amp; Debts</a>
+        <a href="#loans-fds">4. Loans, FDs &amp; Interest</a>
+        <a href="#budgets-analytics">5. Budgets &amp; Analytics</a>
+        <a href="#system">6. Automation &amp; System</a>
+      </nav>
+      <div class="controls">
+        <button class="btn" id="toggleAllBtn" type="button">Expand all</button>
+        <button class="btn" id="themeBtn" type="button" title="Toggle theme (t)">Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow">SpendWise · Feature Inventory</div>
+    <h1>SpendWise — Full Feature List</h1>
+    <div class="meta">
+      <span>Total Features: 42</span>
+      <span>Source: FEATURES.md</span>
+      <span>Platform: Android (Offline-first)</span>
+    </div>
+
+    <div class="callout" id="summary">
+      <div class="callout-title">Overview</div>
+      <p>SpendWise is an offline-first personal finance Android app built around minor-unit paise precision. It covers daily expense/income tracking, multi-account &amp; credit card management, Indian bank/card PDF statement importing, bill splitting, loans &amp; fixed deposits, RBI-compliant savings interest calculation, budgets, and local backup.</p>
+    </div>
+
+    <h2 id="accounts">1. Accounts, Cards &amp; Core Ledger</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Feature</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">02</td>
+          <td class="feat">Daily Expense &amp; Income Tracking</td>
+          <td>Record everyday expenses and income with amount, date, description, category, and payment account, maintaining balance accuracy down to the paise.</td>
+        </tr>
+        <tr>
+          <td class="num">03</td>
+          <td class="feat">Account-to-Account Transfers</td>
+          <td>Move money between bank accounts or withdraw cash in hand without treating the transfer as an expense or income.</td>
+        </tr>
+        <tr>
+          <td class="num">04</td>
+          <td class="feat">Multi-Account Management (Savings &amp; Cash)</td>
+          <td>Manage multiple bank savings accounts and cash wallets with live running balances, bank names, masked account numbers, and minimum balance thresholds.</td>
+        </tr>
+        <tr>
+          <td class="num">05</td>
+          <td class="feat">Credit Card Management</td>
+          <td>Track credit cards with current outstanding amount, total credit limit, available credit limit, billing cycle statement day, and payment due day.</td>
+        </tr>
+        <tr>
+          <td class="num">06</td>
+          <td class="feat">Credit Card Bill Payment</td>
+          <td>Pay credit card dues directly from a bank savings account, deducting the bank balance and clearing credit card dues without inflating monthly spending or expense budgets.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="imports">2. PDF Statement Import &amp; Reconciliation</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Feature</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">07</td>
+          <td class="feat">Bank &amp; Credit Card Statement PDF Importer</td>
+          <td>Import native PDF statements from supported Indian banks (HDFC, ICICI, SBI, Kotak) and credit cards (ICICI, Slice) with automatic statement format detection and transaction extraction.</td>
+        </tr>
+        <tr>
+          <td class="num">08</td>
+          <td class="feat">Merchant Name Normalization</td>
+          <td>Clean up cryptic bank, POS, and UPI transaction narrations into clean, human-readable merchant names during statement import.</td>
+        </tr>
+        <tr>
+          <td class="num">09</td>
+          <td class="feat">Automatic Transaction Categorization</td>
+          <td>Automatically assign categories to imported statement transactions based on recognized merchant names and keywords.</td>
+        </tr>
+        <tr>
+          <td class="num">10</td>
+          <td class="feat">Duplicate Transaction Detection</td>
+          <td>Prevent duplicate records when importing statements by detecting exact and near-date matches against already recorded transactions.</td>
+        </tr>
+        <tr>
+          <td class="num">11</td>
+          <td class="feat">Inter-Account Transfer Matching in Imports</td>
+          <td>Automatically match paired debit and credit entries across imported statements and merge them into single inter-account transfers to avoid double-counting.</td>
+        </tr>
+        <tr>
+          <td class="num">12</td>
+          <td class="feat">Statement Import Review &amp; Type Override</td>
+          <td>Inspect and edit parsed transactions before saving an import batch, allowing changes to amounts, categories, accounts, or transaction types (Expense, Income, Transfer).</td>
+        </tr>
+        <tr>
+          <td class="num">13</td>
+          <td class="feat">Statement Balance Reconciliation</td>
+          <td>Verify the mathematical consistency of statement line items against running balances to alert if transactions are missing or corrupted in the PDF.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="shared">3. Shared Expenses &amp; Personal Debts</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Feature</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">14</td>
+          <td class="feat">Shared Expenses &amp; Equal Bill Splitting</td>
+          <td>Split a group bill equally among multiple participants, automatically calculating your personal share and creating owed balance records for each participant.</td>
+        </tr>
+        <tr>
+          <td class="num">15</td>
+          <td class="feat">Shared Expenses (Custom Amount Split)</td>
+          <td>Split an expense with unequal custom amounts per person with remainder validation to ensure the split amounts exactly total the transaction.</td>
+        </tr>
+        <tr>
+          <td class="num">16</td>
+          <td class="feat">Money Owed Tracking (Personal IOUs)</td>
+          <td>Track money lent to others ("Owed to Me") and money borrowed from others ("I Owe"), with notes and links to original transactions.</td>
+        </tr>
+        <tr>
+          <td class="num">17</td>
+          <td class="feat">Debt Settlement Flow (Full or Partial)</td>
+          <td>Record repayments for money lent or borrowed via a dedicated settlement dialog, updating both the remaining debt and the chosen bank account balance.</td>
+        </tr>
+        <tr>
+          <td class="num">18</td>
+          <td class="feat">Dynamic People Management</td>
+          <td>Maintain a directory of people for shared expenses and debts without hardcoding names, enabling adding, searching, and managing contacts on the fly.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="loans-fds">4. Loans, Fixed Deposits &amp; Savings Interest</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Feature</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">01</td>
+          <td class="feat">Fixed Deposit (FD) Tracking &amp; Maturity Calculation</td>
+          <td>Track fixed deposits with principal, interest rate, tenure, and compounding frequency (Monthly, Quarterly, Half-yearly, Yearly) to calculate maturity amount, track maturity date, and include active deposits in net worth.</td>
+        </tr>
+        <tr>
+          <td class="num">19</td>
+          <td class="feat">Structured Loans Tracking</td>
+          <td>Track formal loans (Home, Car, Education, Personal) with principal amount, interest rate, EMI, remaining tenure, next due date, and net worth inclusion toggle.</td>
+        </tr>
+        <tr>
+          <td class="num">20</td>
+          <td class="feat">Loan EMI Repayment Tracking</td>
+          <td>Record monthly EMI payments debited from a savings account, automatically updating the remaining loan balance, principal paid, and interest paid.</td>
+        </tr>
+        <tr>
+          <td class="num">21</td>
+          <td class="feat">Savings Account Interest Calculator</td>
+          <td>Calculate quarterly bank savings interest using RBI-compliant daily product balance reconstruction, monthly average balance, or quarterly average balance methods.</td>
+        </tr>
+        <tr>
+          <td class="num">22</td>
+          <td class="feat">One-Tap Savings Interest Ledger Posting</td>
+          <td>Post computed savings account interest directly to your account balance and transaction history with built-in duplicate credit protection.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="budgets-analytics">5. Budgets, Net Worth &amp; Analytics</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Feature</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">24</td>
+          <td class="feat">Category-Wise Monthly Budgets</td>
+          <td>Define monthly spending limits for individual expense categories with visual progress indicators clamped at 100% and over-budget warnings.</td>
+        </tr>
+        <tr>
+          <td class="num">25</td>
+          <td class="feat">Monthly Budget Rollover</td>
+          <td>Automatically roll over existing budget limits into each new calendar month while resetting spending usage to zero.</td>
+        </tr>
+        <tr>
+          <td class="num">26</td>
+          <td class="feat">Real-Time Net Worth Calculation</td>
+          <td>Aggregate all financial assets and liabilities into a single net worth figure: (Savings + Active FDs + Money Owed to Me) minus (Credit Card Dues + Loans + Money I Owe).</td>
+        </tr>
+        <tr>
+          <td class="num">27</td>
+          <td class="feat">Financial Dashboard &amp; Quick Metrics</td>
+          <td>Central overview screen displaying Net Worth, monthly spending vs. income, total savings, card dues, top budget cards, and recent transactions.</td>
+        </tr>
+        <tr>
+          <td class="num">28</td>
+          <td class="feat">Expenses in the Last 7 Days (Canvas Bar Chart)</td>
+          <td>Custom Canvas-rendered bar chart displaying daily expense totals across the trailing 7 days with amounts, weekday identifiers, and date range.</td>
+        </tr>
+        <tr>
+          <td class="num">29</td>
+          <td class="feat">Monthly Spending by Category (Canvas Donut Chart)</td>
+          <td>Custom Canvas-rendered donut chart showing proportional category expenses for the month, centered total spend, and clear color legend.</td>
+        </tr>
+        <tr>
+          <td class="num">30</td>
+          <td class="feat">Transaction Search &amp; Keyword Querying</td>
+          <td>Search transaction history instantly by keyword, merchant name, or note.</td>
+        </tr>
+        <tr>
+          <td class="num">31</td>
+          <td class="feat">Multi-Criteria Transaction Filters</td>
+          <td>Filter transactions by type (All, Expense, Income, Transfer), category, account, and amount range (minimum and maximum paise).</td>
+        </tr>
+        <tr>
+          <td class="num">32</td>
+          <td class="feat">Flexible Date Filtering &amp; Month Selector</td>
+          <td>Filter transactions by predefined periods (Today, Yesterday, This Week, This Month, Last Month), custom date range picker, or dedicated month picker.</td>
+        </tr>
+        <tr>
+          <td class="num">33</td>
+          <td class="feat">Transaction Report Exclusion</td>
+          <td>Mark specific transactions (<code>isExcludedFromCalculations</code>) as excluded from spending/income summaries and charts (e.g., reimbursed work expenses).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 id="system">6. Automation, Security &amp; System</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Feature</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num">23</td>
+          <td class="feat">Recurring Transactions &amp; Automated Scheduling</td>
+          <td>Automate recurring bills, subscriptions, salary, and transfers across daily, weekly, monthly, or yearly intervals with automatic transaction posting.</td>
+        </tr>
+        <tr>
+          <td class="num">34</td>
+          <td class="feat">Bill &amp; Loan Due Reminders (Local Notifications)</td>
+          <td>Offline local notifications scheduled via Android WorkManager alerting you of upcoming credit card due dates and loan EMIs with customizable lead times.</td>
+        </tr>
+        <tr>
+          <td class="num">35</td>
+          <td class="feat">Custom Lead Times for Reminders</td>
+          <td>Configure multiple alert lead times (e.g., 10 days and 5 days prior) separately for credit cards and loans, with automatic suppression if already paid.</td>
+        </tr>
+        <tr>
+          <td class="num">36</td>
+          <td class="feat">Category Customization &amp; Management</td>
+          <td>Add custom income and expense categories with personalized colors and icons, edit category names, or disable unused categories safely without breaking history.</td>
+        </tr>
+        <tr>
+          <td class="num">37</td>
+          <td class="feat">Biometric App Lock &amp; Privacy</td>
+          <td>Lock the app with Android BiometricPrompt (fingerprint or face unlock) whenever the app is closed or backgrounded to keep financial records confidential.</td>
+        </tr>
+        <tr>
+          <td class="num">38</td>
+          <td class="feat">Theme &amp; Visual Customization</td>
+          <td>Choose between Light mode, Dark mode, System default, and an OLED True Black theme for maximum contrast and battery efficiency.</td>
+        </tr>
+        <tr>
+          <td class="num">39</td>
+          <td class="feat">Offline JSON Backup &amp; Restore</td>
+          <td>Export and import complete application data as a versioned JSON file via Android's native Storage Access Framework, operating completely offline.</td>
+        </tr>
+        <tr>
+          <td class="num">40</td>
+          <td class="feat">Tap-to-Scroll Header Navigation</td>
+          <td>Tap the top app bar on the Dashboard or Spending screens to instantly smooth-scroll back to the top of long lists.</td>
+        </tr>
+        <tr>
+          <td class="num">41</td>
+          <td class="feat">Expressive Haptic Feedback &amp; Motion</td>
+          <td>Subtle tactile vibration and Material 3 Expressive motion animations when interacting with buttons, chips, dialogs, and navigation elements.</td>
+        </tr>
+        <tr>
+          <td class="num">42</td>
+          <td class="feat">Minor-Unit Paise Precision</td>
+          <td>Store all monetary values as integer paise (<code>Long</code>) internally to eliminate floating-point rounding errors and ensure 100% accounting accuracy.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="kbd-hint">
+      Shortcuts: <kbd>t</kbd> toggle theme · <kbd>e</kbd> expand/collapse appendix · <kbd>Home</kbd> top
+    </div>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    const toggleAllBtn = document.getElementById('toggleAllBtn');
+
+    function toggleTheme() {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'dark' ? 'Light' : 'Dark';
+    }
+    themeBtn.addEventListener('click', toggleTheme);
+
+    function toggleAllDetails() {
+      const items = [...document.querySelectorAll('details')];
+      const anyClosed = items.some(d => !d.open);
+      items.forEach(d => d.open = anyClosed);
+      toggleAllBtn.textContent = anyClosed ? 'Collapse all' : 'Expand all';
+    }
+    toggleAllBtn.addEventListener('click', toggleAllDetails);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 't') toggleTheme();
+      if (e.key === 'e') toggleAllDetails();
+    });
+  </script>
+</body>
+</html>
