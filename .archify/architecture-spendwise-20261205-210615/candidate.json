@@ -1,0 +1,508 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "SpendWise Offline Android Architecture",
+    "locale": "en",
+    "output": ".archify/architecture-spendwise-20261205-210615/spendwise-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/kartikdeshpande18/SpendWise.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "fd2991c2aa1a6fa37be92de0f971f52c605f4fb4"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "user_device",
+      "type": "external",
+      "label": "User & Biometrics",
+      "sublabel": "Touch UI · BiometricPrompt",
+      "tag": "Class 3 lock",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/MainActivity.kt",
+          "line": 122,
+          "end_line": 141,
+          "label": "MainActivity biometric lock setup"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/security/BiometricAuthHelper.kt",
+          "line": 38,
+          "end_line": 73,
+          "label": "BiometricPrompt strong auth"
+        }
+      ]
+    },
+    {
+      "id": "notif_sources",
+      "type": "external",
+      "label": "Bank / UPI / SMS Apps",
+      "sublabel": "Allowlisted OS alerts",
+      "tag": "25+ package list",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/AllowlistedApps.kt",
+          "line": 32,
+          "end_line": 84,
+          "label": "Strict SMS/UPI/Bank allowlist"
+        },
+        {
+          "path": "app/src/main/AndroidManifest.xml",
+          "line": 7,
+          "end_line": 34,
+          "label": "Manifest package queries"
+        }
+      ]
+    },
+    {
+      "id": "saf_docs",
+      "type": "external",
+      "label": "SAF PDFs & Backups",
+      "sublabel": "Documents / JSON / PDF",
+      "tag": "50 MB PDF limit",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/MainActivity.kt",
+          "line": 49,
+          "end_line": 74,
+          "label": "SAF file pickers & backup writer"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/detector/PdfTextExtractor.kt",
+          "line": 11,
+          "end_line": 35,
+          "label": "50 MB bounded PDF reader"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/backup/DailyBackupManager.kt",
+          "line": 64,
+          "end_line": 118,
+          "label": "Documents & MediaStore backups"
+        }
+      ]
+    },
+    {
+      "id": "main_activity",
+      "type": "security",
+      "label": "MainActivity Gate",
+      "sublabel": "FLAG_SECURE + Edge-to-Edge",
+      "tag": "Biometric & Intents",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/MainActivity.kt",
+          "line": 76,
+          "end_line": 158,
+          "label": "onCreate lock, theme & WorkManager"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/MainActivity.kt",
+          "line": 171,
+          "end_line": 248,
+          "label": "Intent deep-links & Biometric gate"
+        }
+      ]
+    },
+    {
+      "id": "compose_ui",
+      "type": "frontend",
+      "label": "Compose App Shell",
+      "sublabel": "Pager tabs + Overlays",
+      "tag": "Open Workflows",
+      "href": "spendwise-workflow.html",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/SpendTrackApp.kt",
+          "line": 193,
+          "end_line": 268,
+          "label": "Root overlays & HorizontalPager"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/SpendTrackApp.kt",
+          "line": 865,
+          "end_line": 992,
+          "label": "Top-level tabs & routes"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/Navigation.kt",
+          "line": 11,
+          "end_line": 30,
+          "label": "TopLevelDestination enum"
+        }
+      ]
+    },
+    {
+      "id": "glance_widgets",
+      "type": "frontend",
+      "label": "Glance Home Widgets",
+      "sublabel": "5 AppWidget receivers",
+      "tag": "Lock-aware snapshots",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/widget/SpendTrackWidget.kt",
+          "line": 46,
+          "end_line": 77,
+          "label": "Responsive Glance widget & intents"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/widget/WidgetDataProvider.kt",
+          "line": 56,
+          "end_line": 107,
+          "label": "Snapshot load & biometric redaction"
+        },
+        {
+          "path": "app/src/main/AndroidManifest.xml",
+          "line": 57,
+          "end_line": 124,
+          "label": "Five AppWidget receivers"
+        }
+      ]
+    },
+    {
+      "id": "viewmodels",
+      "type": "backend",
+      "label": "Finance & Dash VMs",
+      "sublabel": "StateFlow + combine",
+      "tag": "In-memory analytics",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/FinanceViewModel.kt",
+          "line": 42,
+          "end_line": 98,
+          "label": "Startup hooks & state streams"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/dashboard/DashboardViewModel.kt",
+          "line": 110,
+          "end_line": 150,
+          "label": "Unified combine hydration gate"
+        }
+      ]
+    },
+    {
+      "id": "notif_listener",
+      "type": "messagebus",
+      "label": "Notification Listener",
+      "sublabel": "Allowlist + OfflineParser",
+      "tag": "Zero raw chat read",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/SpendWiseNotificationListenerService.kt",
+          "line": 278,
+          "end_line": 418,
+          "label": "Backfill & onNotificationPosted"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/NotificationDraftRepository.kt",
+          "line": 110,
+          "end_line": 279,
+          "label": "Filter, merge, pair & stage"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/DraftActionReceiver.kt",
+          "line": 52,
+          "end_line": 95,
+          "label": "Quick Save/Dismiss receiver"
+        }
+      ]
+    },
+    {
+      "id": "pdf_importer",
+      "type": "backend",
+      "label": "PDF Statement Importer",
+      "sublabel": "PDFBox + 8 Bank Parsers",
+      "tag": "Mandatory Review",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/ui/ImportViewModel.kt",
+          "line": 84,
+          "end_line": 176,
+          "label": "Format detection & SHA-256 check"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/ui/ImportViewModel.kt",
+          "line": 196,
+          "end_line": 284,
+          "label": "Parse, dedupe, match & review"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/repository/ImportRepository.kt",
+          "line": 34,
+          "end_line": 88,
+          "label": "Atomic commitAcceptedBatch"
+        }
+      ]
+    },
+    {
+      "id": "workmanager_daily",
+      "type": "messagebus",
+      "label": "Daily ReminderWorker",
+      "sublabel": "00:05 WorkManager job",
+      "tag": "FD · Recurring · Int.",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/reminders/ReminderWorker.kt",
+          "line": 29,
+          "end_line": 42,
+          "label": "Daily doWork orchestration"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/reminders/ReminderWorker.kt",
+          "line": 111,
+          "end_line": 150,
+          "label": "runDailyTasks & 00:05 scheduler"
+        }
+      ]
+    },
+    {
+      "id": "finance_repo",
+      "type": "backend",
+      "label": "FinanceRepository",
+      "sublabel": "Accounting & Health Gateway",
+      "tag": "Integer paise (Long)",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/repository/FinanceRepository.kt",
+          "line": 30,
+          "end_line": 61,
+          "label": "Gateway & domain collaborators"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/repository/FinanceRepository.kt",
+          "line": 189,
+          "end_line": 237,
+          "label": "Atomic addTransaction & splits"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/repository/SavingsInterestEngine.kt",
+          "line": 54,
+          "end_line": 90,
+          "label": "Daily & periodic interest engine"
+        }
+      ]
+    },
+    {
+      "id": "backup_mgr",
+      "type": "backend",
+      "label": "Backup & Daily Export",
+      "sublabel": "JSON v1 + 30d Retention",
+      "tag": "MediaStore + SAF",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/repository/BackupRepository.kt",
+          "line": 21,
+          "end_line": 82,
+          "label": "JSON v1 export & restore"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/backup/DailyBackupManager.kt",
+          "line": 82,
+          "end_line": 118,
+          "label": "Daily backup & 30-day pruning"
+        }
+      ]
+    },
+    {
+      "id": "room_db",
+      "type": "database",
+      "label": "SpendTrackDatabase",
+      "sublabel": "Room SQLite v22 · 17 tables",
+      "tag": "100% On-Device",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/local/SpendTrackDatabase.kt",
+          "line": 7,
+          "end_line": 49,
+          "label": "Room v22 entities & 17 DAOs"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/local/DatabaseProvider.kt",
+          "line": 8,
+          "end_line": 20,
+          "label": "Singleton Room builder v1->v22"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Offline Android App Sandbox (No INTERNET Permission)",
+      "wraps": [
+        "main_activity",
+        "compose_ui",
+        "glance_widgets",
+        "viewmodels",
+        "notif_listener",
+        "pdf_importer",
+        "workmanager_daily",
+        "finance_repo",
+        "backup_mgr",
+        "room_db"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-to-gate",
+      "from": "user_device",
+      "to": "main_activity",
+      "label": "Biometric + UI",
+      "variant": "emphasis"
+    },
+    {
+      "id": "gate-to-compose",
+      "from": "main_activity",
+      "to": "compose_ui",
+      "label": "unlocked shell"
+    },
+    {
+      "id": "widgets-to-gate",
+      "from": "glance_widgets",
+      "to": "main_activity",
+      "label": "deep-link intent",
+      "variant": "dashed"
+    },
+    {
+      "id": "compose-to-vm",
+      "from": "compose_ui",
+      "to": "viewmodels",
+      "label": "actions + StateFlow",
+      "variant": "emphasis"
+    },
+    {
+      "id": "compose-to-importer",
+      "from": "compose_ui",
+      "to": "pdf_importer",
+      "label": "review & confirm"
+    },
+    {
+      "id": "saf-to-importer",
+      "from": "saf_docs",
+      "to": "pdf_importer",
+      "label": "PDF URIs (<=50 MB)",
+      "variant": "dashed"
+    },
+    {
+      "id": "backup-to-saf",
+      "from": "backup_mgr",
+      "to": "saf_docs",
+      "label": "JSON v1 export / restore",
+      "variant": "dashed"
+    },
+    {
+      "id": "os-to-listener",
+      "from": "notif_sources",
+      "to": "notif_listener",
+      "label": "allowlisted alerts",
+      "variant": "security"
+    },
+    {
+      "id": "vm-to-repo",
+      "from": "viewmodels",
+      "to": "finance_repo",
+      "label": "suspend writes + Flows",
+      "variant": "emphasis"
+    },
+    {
+      "id": "vm-to-listener",
+      "from": "viewmodels",
+      "to": "notif_listener",
+      "label": "draft review / sandbox",
+      "variant": "dashed"
+    },
+    {
+      "id": "listener-to-repo",
+      "from": "notif_listener",
+      "to": "finance_repo",
+      "label": "approveDraft"
+    },
+    {
+      "id": "listener-to-db",
+      "from": "notif_listener",
+      "to": "room_db",
+      "label": "stage drafts + rules",
+      "variant": "dashed"
+    },
+    {
+      "id": "importer-to-db",
+      "from": "pdf_importer",
+      "to": "room_db",
+      "label": "commitAcceptedBatch"
+    },
+    {
+      "id": "worker-to-repo",
+      "from": "workmanager_daily",
+      "to": "finance_repo",
+      "label": "00:05 FD + recurring + int.",
+      "variant": "dashed"
+    },
+    {
+      "id": "worker-to-backup",
+      "from": "workmanager_daily",
+      "to": "backup_mgr",
+      "label": "daily JSON backup",
+      "variant": "dashed"
+    },
+    {
+      "id": "worker-to-widgets",
+      "from": "workmanager_daily",
+      "to": "glance_widgets",
+      "label": "updateAll()",
+      "variant": "dashed"
+    },
+    {
+      "id": "repo-to-db",
+      "from": "finance_repo",
+      "to": "room_db",
+      "label": "Room withTransaction",
+      "variant": "emphasis"
+    },
+    {
+      "id": "backup-to-db",
+      "from": "backup_mgr",
+      "to": "room_db",
+      "label": "snapshot / restore",
+      "variant": "dashed"
+    },
+    {
+      "id": "db-to-widgets",
+      "from": "room_db",
+      "to": "glance_widgets",
+      "label": "WidgetDataProvider",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Zero-Network Privacy Boundary",
+      "items": [
+        "No INTERNET permission in AndroidManifest.xml; android:allowBackup=false",
+        "NotificationListener enforces AllowlistedApps before reading extras",
+        "Biometric lock enables FLAG_SECURE and redacts widgets and draft alerts"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Accounting & Engines",
+      "items": [
+        "All currency amounts stored in integer paise (Long) and BigDecimal math",
+        "FinanceRepository coordinates SavingsInterest, SettlementLedger, FD/Recurring, and DataHealth",
+        "Click Compose App Shell to open the linked Transaction & Ingestion Workflows diagram"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Ingestion & Daily Sync",
+      "items": [
+        "PDF importer parses 8 Indian bank formats locally with mandatory Review before Room write",
+        "ReminderWorker runs daily at 00:05 and on app init via FinanceViewModel"
+      ]
+    }
+  ]
+}

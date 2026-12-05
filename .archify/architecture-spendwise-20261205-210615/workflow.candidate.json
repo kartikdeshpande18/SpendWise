@@ -1,0 +1,768 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "SpendWise Transaction, Ingestion & Daily Workflows",
+    "locale": "en",
+    "output": ".archify/architecture-spendwise-20261205-210615/spendwise-workflow.html",
+    "quality_profile": "showcase",
+    "parentHref": "spendwise-architecture.html",
+    "repository": {
+      "url": "https://github.com/kartikdeshpande18/SpendWise.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "fd2991c2aa1a6fa37be92de0f971f52c605f4fb4"
+    }
+  },
+  "lanes": [
+    {
+      "id": "scheduler",
+      "label": "Scheduled & Sync"
+    },
+    {
+      "id": "manual",
+      "label": "Manual & Core Ledger"
+    },
+    {
+      "id": "notifications",
+      "label": "Notification Auto-Draft"
+    },
+    {
+      "id": "exception",
+      "label": "Filtered, Skipped & Dismissed",
+      "variant": "exception"
+    },
+    {
+      "id": "importer",
+      "label": "PDF Statement Import"
+    }
+  ],
+  "phases": [
+    {
+      "id": "intake",
+      "label": "1. Input & Guard",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "process",
+      "label": "2. Parse, Stage & Schedule",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "commit",
+      "label": "3. Review, Commit & Sync",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "groups": [
+    {
+      "id": "atomic_storage",
+      "label": "Atomic Room write boundary",
+      "lane": "manual",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "emphasis"
+    },
+    {
+      "id": "notif_pipeline",
+      "label": "Zero-network parser & dedupe",
+      "lane": "notifications",
+      "fromCol": 1,
+      "toCol": 3,
+      "variant": "security"
+    },
+    {
+      "id": "import_staging",
+      "label": "Zero DB writes before review",
+      "lane": "importer",
+      "fromCol": 1,
+      "toCol": 4,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "user_trigger",
+    "biometric_unlock",
+    "compose_entry",
+    "finance_repo",
+    "room_db"
+  ],
+  "semanticChecks": {
+    "allowedRoots": [
+      "daily_worker",
+      "user_trigger",
+      "os_notif",
+      "saf_pdf"
+    ],
+    "allowedTerminals": [
+      "widgets_alerts",
+      "notif_rejected",
+      "pdf_skipped",
+      "draft_dismissed",
+      "import_removed"
+    ],
+    "requiredPaths": [
+      {
+        "from": "user_trigger",
+        "to": "room_db"
+      },
+      {
+        "from": "os_notif",
+        "to": "room_db"
+      },
+      {
+        "from": "saf_pdf",
+        "to": "room_db"
+      },
+      {
+        "from": "daily_worker",
+        "to": "widgets_alerts"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "id": "daily_worker",
+      "lane": "scheduler",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Daily Scheduler",
+      "sublabel": "00:05 Worker + App init",
+      "tag": "FD · Recurring · Int.",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/reminders/ReminderWorker.kt",
+          "line": 29,
+          "end_line": 42,
+          "label": "Daily doWork orchestration"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/reminders/ReminderWorker.kt",
+          "line": 111,
+          "end_line": 150,
+          "label": "runDailyTasks & 00:05 schedule"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/FinanceViewModel.kt",
+          "line": 85,
+          "end_line": 97,
+          "label": "Startup maintenance sequence"
+        }
+      ]
+    },
+    {
+      "id": "daily_backup",
+      "lane": "scheduler",
+      "col": 4,
+      "type": "backend",
+      "label": "DailyBackupManager",
+      "sublabel": "JSON v1 + 30d prune",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/backup/DailyBackupManager.kt",
+          "line": 82,
+          "end_line": 118,
+          "label": "performDailyBackup & prune"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/repository/BackupRepository.kt",
+          "line": 21,
+          "end_line": 63,
+          "label": "JSON v1 backup export"
+        }
+      ]
+    },
+    {
+      "id": "widgets_alerts",
+      "lane": "scheduler",
+      "col": 5,
+      "type": "frontend",
+      "label": "Widgets & Reminders",
+      "sublabel": "Glance updateAll + Due",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/widget/SpendTrackWidgetUpdater.kt",
+          "line": 6,
+          "end_line": 14,
+          "label": "Update all 5 Glance widgets"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/reminders/ReminderWorker.kt",
+          "line": 44,
+          "end_line": 79,
+          "label": "Card & loan due reminders"
+        }
+      ]
+    },
+    {
+      "id": "user_trigger",
+      "lane": "manual",
+      "col": 0,
+      "type": "external",
+      "label": "User / Widget",
+      "sublabel": "FAB + or Glance tap",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/SpendTrackApp.kt",
+          "line": 1170,
+          "end_line": 1193,
+          "label": "Floating Add Transaction FAB"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/widget/SpendTrackWidget.kt",
+          "line": 69,
+          "end_line": 77,
+          "label": "Widget deep-link launch intent"
+        }
+      ]
+    },
+    {
+      "id": "biometric_unlock",
+      "lane": "manual",
+      "col": 1,
+      "type": "security",
+      "label": "Biometric Gate",
+      "sublabel": "BiometricPrompt + FLAG_SECURE",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/MainActivity.kt",
+          "line": 122,
+          "end_line": 141,
+          "label": "Lock check & FLAG_SECURE"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/security/BiometricAuthHelper.kt",
+          "line": 47,
+          "end_line": 73,
+          "label": "Class 3 biometric prompt"
+        }
+      ]
+    },
+    {
+      "id": "compose_entry",
+      "lane": "manual",
+      "col": 2,
+      "type": "frontend",
+      "label": "Compose Entry",
+      "sublabel": "Tx, Splits & Card Pay",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/SpendTrackApp.kt",
+          "line": 445,
+          "end_line": 500,
+          "label": "Add/Edit transaction overlays"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/ui/SpendTrackApp.kt",
+          "line": 541,
+          "end_line": 568,
+          "label": "Card payment & FD entry"
+        }
+      ]
+    },
+    {
+      "id": "finance_repo",
+      "lane": "manual",
+      "col": 4,
+      "type": "backend",
+      "label": "FinanceRepository",
+      "sublabel": "Atomic Tx + Paise math",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/repository/FinanceRepository.kt",
+          "line": 189,
+          "end_line": 237,
+          "label": "Atomic addTransaction & splits"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/repository/FixedDepositAndRecurringManager.kt",
+          "line": 26,
+          "end_line": 65,
+          "label": "FD principal & schedule manager"
+        }
+      ]
+    },
+    {
+      "id": "room_db",
+      "lane": "manual",
+      "col": 5,
+      "type": "database",
+      "label": "SpendTrackDatabase",
+      "sublabel": "Room SQLite v22 (17 tbl)",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/local/SpendTrackDatabase.kt",
+          "line": 7,
+          "end_line": 49,
+          "label": "Room v22 schema & 17 DAOs"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/data/local/DatabaseProvider.kt",
+          "line": 8,
+          "end_line": 20,
+          "label": "Singleton Room builder"
+        }
+      ]
+    },
+    {
+      "id": "os_notif",
+      "lane": "notifications",
+      "col": 0,
+      "type": "external",
+      "label": "Bank / UPI / SMS",
+      "sublabel": "StatusBarNotification",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/AllowlistedApps.kt",
+          "line": 32,
+          "end_line": 84,
+          "label": "Allowlisted SMS/UPI/Bank apps"
+        }
+      ]
+    },
+    {
+      "id": "listener_filter",
+      "lane": "notifications",
+      "col": 1,
+      "type": "security",
+      "label": "Allowlist & Filter",
+      "sublabel": "25+ pkgs · Noise & Mute",
+      "tag": "No raw chat read",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/SpendWiseNotificationListenerService.kt",
+          "line": 109,
+          "end_line": 170,
+          "label": "Coordinator toggle/summary guard"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/SpendWiseNotificationListenerService.kt",
+          "line": 362,
+          "end_line": 417,
+          "label": "Allowlist gate before reading extras"
+        }
+      ]
+    },
+    {
+      "id": "offline_parser",
+      "lane": "notifications",
+      "col": 2,
+      "type": "backend",
+      "label": "OfflineParser + Merge",
+      "sublabel": "BigDecimal + Tier 1/2 Cat",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/OfflineTransactionParser.kt",
+          "line": 60,
+          "end_line": 149,
+          "label": "Regex filters, BigDecimal & UTR"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/NotificationDraftRepository.kt",
+          "line": 156,
+          "end_line": 277,
+          "label": "Dedupe, self-transfer & categorize"
+        }
+      ]
+    },
+    {
+      "id": "pending_draft",
+      "lane": "notifications",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Pending Draft + Shade",
+      "sublabel": "PENDING row + Quick Notif",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/DraftNotificationHelper.kt",
+          "line": 66,
+          "end_line": 116,
+          "label": "Lock-aware shade notification"
+        }
+      ]
+    },
+    {
+      "id": "draft_approve",
+      "lane": "notifications",
+      "col": 4,
+      "type": "frontend",
+      "label": "Save / Edit Approve",
+      "sublabel": "Learns MerchantRule",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/DraftActionReceiver.kt",
+          "line": 23,
+          "end_line": 95,
+          "label": "Idempotent shade Save/Dismiss"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/NotificationDraftRepository.kt",
+          "line": 470,
+          "end_line": 518,
+          "label": "approveDraft & learn MerchantRule"
+        }
+      ]
+    },
+    {
+      "id": "notif_rejected",
+      "lane": "exception",
+      "col": 1,
+      "type": "security",
+      "label": "Filtered / Muted",
+      "sublabel": "OTP, promo, muted rule",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/SpendWiseNotificationListenerService.kt",
+          "line": 186,
+          "end_line": 205,
+          "label": "Log rejection reason & skip"
+        }
+      ]
+    },
+    {
+      "id": "pdf_skipped",
+      "lane": "exception",
+      "col": 2,
+      "type": "security",
+      "label": "Unsupported / Imported",
+      "sublabel": "SHA-256 hash hit or bad PDF",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/ui/ImportViewModel.kt",
+          "line": 114,
+          "end_line": 141,
+          "label": "Reject imported or unsupported PDF"
+        }
+      ]
+    },
+    {
+      "id": "draft_dismissed",
+      "lane": "exception",
+      "col": 3,
+      "type": "security",
+      "label": "Draft Dismissed",
+      "sublabel": "Wipes raw text + mutes",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/notifications/NotificationDraftRepository.kt",
+          "line": 520,
+          "end_line": 576,
+          "label": "dismissDraft & ignoreSimilarAlerts"
+        }
+      ]
+    },
+    {
+      "id": "import_removed",
+      "lane": "exception",
+      "col": 4,
+      "type": "security",
+      "label": "Review Removed",
+      "sublabel": "Duplicates / user drops",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/ui/ImportViewModel.kt",
+          "line": 398,
+          "end_line": 400,
+          "label": "Mark row REMOVED"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/ui/ImportViewModel.kt",
+          "line": 455,
+          "end_line": 464,
+          "label": "Bulk remove flagged duplicates"
+        }
+      ]
+    },
+    {
+      "id": "saf_pdf",
+      "lane": "importer",
+      "col": 0,
+      "type": "external",
+      "label": "SAF PDF Pick",
+      "sublabel": "Local ContentResolver",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/MainActivity.kt",
+          "line": 53,
+          "end_line": 55,
+          "label": "OpenMultipleDocuments launcher"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/MainActivity.kt",
+          "line": 203,
+          "end_line": 209,
+          "label": "Pick application/pdf URIs"
+        }
+      ]
+    },
+    {
+      "id": "pdf_detect",
+      "lane": "importer",
+      "col": 1,
+      "type": "backend",
+      "label": "PDFBox + Detector",
+      "sublabel": "SHA-256 + 8 Formats",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/detector/PdfTextExtractor.kt",
+          "line": 22,
+          "end_line": 35,
+          "label": "Bounded PDF text extraction"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/detector/StatementDetector.kt",
+          "line": 15,
+          "end_line": 60,
+          "label": "Detect 8 Indian bank formats"
+        }
+      ]
+    },
+    {
+      "id": "account_map",
+      "lane": "importer",
+      "col": 2,
+      "type": "frontend",
+      "label": "Account Mapping",
+      "sublabel": "Match Bank / Card acct",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/ui/ImportViewModel.kt",
+          "line": 144,
+          "end_line": 189,
+          "label": "Heuristic & manual account map"
+        }
+      ]
+    },
+    {
+      "id": "parse_dedupe",
+      "lane": "importer",
+      "col": 3,
+      "type": "backend",
+      "label": "Parse, Match & Reconcile",
+      "sublabel": "Transfers + Duplicate flags",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/ui/ImportViewModel.kt",
+          "line": 196,
+          "end_line": 280,
+          "label": "Normalize, dedupe & reconcile"
+        }
+      ]
+    },
+    {
+      "id": "import_review",
+      "lane": "importer",
+      "col": 4,
+      "type": "security",
+      "label": "Mandatory Review",
+      "sublabel": "Accept / Edit before write",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/ui/ImportViewModel.kt",
+          "line": 394,
+          "end_line": 485,
+          "label": "In-memory batch review actions"
+        }
+      ]
+    },
+    {
+      "id": "import_commit",
+      "lane": "importer",
+      "col": 5,
+      "type": "backend",
+      "label": "ImportRepository",
+      "sublabel": "commitAcceptedBatch",
+      "sources": [
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/ui/ImportViewModel.kt",
+          "line": 494,
+          "end_line": 533,
+          "label": "Final confirm & widget refresh"
+        },
+        {
+          "path": "app/src/main/java/com/spendtrack/app/importer/repository/ImportRepository.kt",
+          "line": 34,
+          "end_line": 88,
+          "label": "Single Room transaction commit"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "user-to-lock",
+      "from": "user_trigger",
+      "to": "biometric_unlock",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lock-to-compose",
+      "from": "biometric_unlock",
+      "to": "compose_entry",
+      "label": "unlocked",
+      "variant": "emphasis"
+    },
+    {
+      "id": "compose-to-repo",
+      "from": "compose_entry",
+      "to": "finance_repo",
+      "label": "manual / split",
+      "variant": "emphasis"
+    },
+    {
+      "id": "repo-to-db",
+      "from": "finance_repo",
+      "to": "room_db",
+      "label": "withTransaction",
+      "variant": "emphasis"
+    },
+    {
+      "id": "worker-to-repo",
+      "from": "daily_worker",
+      "to": "finance_repo",
+      "label": "FD + recurring + int.",
+      "variant": "dashed"
+    },
+    {
+      "id": "worker-to-backup",
+      "from": "daily_worker",
+      "to": "daily_backup",
+      "variant": "dashed"
+    },
+    {
+      "id": "backup-to-widgets",
+      "from": "daily_backup",
+      "to": "widgets_alerts",
+      "variant": "dashed"
+    },
+    {
+      "id": "db-to-widgets",
+      "from": "room_db",
+      "to": "widgets_alerts",
+      "label": "refresh",
+      "variant": "dashed"
+    },
+    {
+      "id": "os-to-filter",
+      "from": "os_notif",
+      "to": "listener_filter",
+      "variant": "security"
+    },
+    {
+      "id": "filter-to-rejected",
+      "from": "listener_filter",
+      "to": "notif_rejected",
+      "label": "noise / muted",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "filter-to-parser",
+      "from": "listener_filter",
+      "to": "offline_parser",
+      "label": "allowlisted"
+    },
+    {
+      "id": "parser-to-pending",
+      "from": "offline_parser",
+      "to": "pending_draft"
+    },
+    {
+      "id": "pending-to-dismissed",
+      "from": "pending_draft",
+      "to": "draft_dismissed",
+      "label": "dismiss / mute",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "pending-to-approve",
+      "from": "pending_draft",
+      "to": "draft_approve",
+      "label": "Save / Edit",
+      "variant": "emphasis"
+    },
+    {
+      "id": "approve-to-repo",
+      "from": "draft_approve",
+      "to": "finance_repo",
+      "label": "approveDraft",
+      "variant": "emphasis"
+    },
+    {
+      "id": "saf-to-detect",
+      "from": "saf_pdf",
+      "to": "pdf_detect"
+    },
+    {
+      "id": "detect-to-skipped",
+      "from": "pdf_detect",
+      "to": "pdf_skipped",
+      "label": "hash hit / invalid",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "detect-to-map",
+      "from": "pdf_detect",
+      "to": "account_map",
+      "label": "supported format"
+    },
+    {
+      "id": "map-to-parse",
+      "from": "account_map",
+      "to": "parse_dedupe"
+    },
+    {
+      "id": "parse-to-review",
+      "from": "parse_dedupe",
+      "to": "import_review"
+    },
+    {
+      "id": "review-to-removed",
+      "from": "import_review",
+      "to": "import_removed",
+      "label": "drop duplicate",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "review-to-commit",
+      "from": "import_review",
+      "to": "import_commit",
+      "label": "confirm",
+      "variant": "emphasis"
+    },
+    {
+      "id": "commit-to-db",
+      "from": "import_commit",
+      "to": "room_db",
+      "label": "atomic batch",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Three Local Ingestion Paths",
+      "items": [
+        "Manual & Widget flow locks behind BiometricPrompt + FLAG_SECURE before Compose entry",
+        "Notification Auto-Draft filters allowlisted alerts, merges UTR duplicates, and learns MerchantRule on save",
+        "PDF Statement Import performs zero DB writes until the user confirms Mandatory Review"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Daily 00:05 & Startup Sync",
+      "items": [
+        "ReminderWorker and FinanceViewModel.init mature FDs, post recurring schedules, and accrue interest",
+        "DailyBackupManager exports JSON v1 with 30-day pruning, then refreshes Glance widgets and due alerts"
+      ]
+    }
+  ]
+}
